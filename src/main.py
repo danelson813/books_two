@@ -1,5 +1,5 @@
 # books_two/src/main.py
-
+import duckdb
 from bs4 import BeautifulSoup as bs
 from playwright.sync_api import sync_playwright
 import pandas as pd
@@ -26,4 +26,16 @@ for book in books:
     results.append(result)
 
 df = pd.DataFrame(results)
-df.to_feather("data/results.feather")
+df.to_feather("results.feather")
+
+conn = duckdb.connect()
+q = """
+    CREATE OR REPLACE TABLE books AS 
+    SELECT * FROM df;
+"""
+conn.execute(q)
+
+conn.close()
+# test the table
+df2 = conn.sql("SELECT * FROM books;").df()
+print(df2.head())
